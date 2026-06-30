@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger King - Rey Chatbot</title>
+    <!-- Tailwind CSS para el diseño responsivo y moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka para títulos amigables y redondeados, Rubik para textos legibles -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Rubik:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Rubik', sans-serif;
+            background-color: #FDF9F4; /* Color Crema clásico de BK */
+        }
+        .font-bk {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Personalización de la barra de desplazamiento */
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: #FDF9F4;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background-color: #502314;
+            border-radius: 10px;
+        }
+        /* Animación para el indicador de escritura del bot */
+        .dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 3px;
+            background: #A2161A;
+            animation: wave 1.3s linear infinite;
+        }
+        .dot:nth-child(2) { animation-delay: -1.1s; }
+        .dot:nth-child(3) { animation-delay: -0.9s; }
+
+        @keyframes wave {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden text-[#502314] select-none">
+
+    <!-- Cabecera Principal (Estilo Burger King) -->
+    <header class="bg-[#502314] text-white flex items-center justify-between px-6 py-4 shadow-md relative z-10">
+        <div class="flex items-center gap-3">
+            <!-- Icono/Logo circular de Burger King en SVG -->
+            <div class="bg-[#F5A623] p-2 rounded-full flex items-center justify-center shadow-lg border-2 border-white">
+                <svg class="w-8 h-8 text-[#502314]" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M2 17.5C2 15 5.5 13 10 12.2c-2.5-.5-4-1.5-4-3 0-2.2 4-4 9-4s9 1.8 9 4c0 1.5-1.5 2.5-4 3 4.5.8 8 2.8 8 5.3 0 3-4.5 5-10 5s-10-2-10-5zm10-12c-4 0-7 1.3-7 3s3 3 7 3 7-1.3 7-3-3-3-7-3z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-bk text-2xl font-bold leading-none tracking-wide text-[#F5A623]">BURGER KING</h1>
+                <p class="text-xs text-[#FDF9F4]/80 font-medium flex items-center gap-1.5 mt-0.5">
+                    <span class="w-2.5 h-2.5 bg-green-400 rounded-full inline-block animate-pulse"></span>
+                    Rey Bot Activo • A la Parrilla 👑
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 md:gap-4">
+            <span class="hidden sm:inline-block bg-[#A2161A] text-white px-3 py-1.5 rounded-full font-bk font-bold text-xs uppercase tracking-wider">Aquí Mandas Tú</span>
+            <button onclick="resetChat()" class="text-[#FDF9F4]/70 hover:text-white transition flex items-center gap-1 text-sm font-medium bg-white/10 px-3 py-1.5 rounded-lg md:bg-transparent md:p-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H17" /></svg>
+                <span class="hidden md:inline">Reiniciar Chat</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Línea divisoria decorativa amarilla -->
+    <div class="h-1.5 w-full bg-[#F5A623]"></div>
+
+    <!-- Contenedor Principal de la Aplicación -->
+    <main class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- Lateral Izquierdo: Tu Bolsa de Antojos (Diseño para Escritorio) -->
+        <section class="w-full md:w-80 bg-white border-r border-[#502314]/10 p-5 flex flex-col justify-between hidden md:flex">
+            <div>
+                <div class="mb-6">
+                    <h2 class="font-bk text-xl font-bold uppercase text-[#502314] border-b-2 border-[#A2161A] pb-1 inline-block mb-3">¿Cómo funciona?</h2>
+                    <p class="text-xs text-zinc-600 leading-relaxed">
+                        Este chatbot sigue un guion fijo para guiarte de forma segura. Elige entre los botones del chat para explorar el menú a la parrilla y armar tu combo. Puedes eliminar ítems individuales o cancelar tu bolsa cuando gustes.
+                    </p>
+                </div>
+
+                <!-- Tarjeta de la Bolsa de Pedidos -->
+                <div class="bg-[#FDF9F4] p-4 rounded-xl border-2 border-[#502314]/10 shadow-sm">
+                    <h3 class="font-bk text-lg font-bold text-[#502314] flex items-center gap-2 mb-3">
+                        <svg class="w-5 h-5 text-[#A2161A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+                        BOLSA DE ANTOJOS
+                    </h3>
+                    <div id="cart-items" class="space-y-2 max-h-48 overflow-y-auto mb-3 pr-1 text-xs text-zinc-600">
+                        <p class="text-zinc-400 text-center py-4">Tu bolsa está vacía. ¡Elige un menú!</p>
+                    </div>
+                    <div class="border-t border-[#502314]/20 pt-2 flex justify-between items-center text-sm font-bold text-[#502314]">
+                        <span>Total estimado:</span>
+                        <span id="cart-total" class="text-[#A2161A] text-base font-bk font-bold">$0.00</span>
+                    </div>
+                    
+                    <div class="mt-3 space-y-2" id="cart-actions-container">
+                        <button onclick="checkoutOrder()" id="btn-order" class="w-full bg-[#A2161A] hover:bg-[#801114] text-white font-bk font-bold py-2.5 rounded-lg transition tracking-wide text-sm hidden">
+                            REALIZAR MI PEDIDO
+                        </button>
+                        <button onclick="clearCart(true)" id="btn-clear-cart" class="w-full bg-transparent hover:bg-red-50 text-[#A2161A] border border-[#A2161A] font-bk font-bold py-2 rounded-lg transition tracking-wide text-xs hidden flex items-center justify-center gap-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                            VACIAR BOLSA / CANCELAR
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección informativa del pie lateral -->
+            <div class="bg-[#F5A623]/10 p-3 rounded-lg border border-[#F5A623]/30 flex gap-2 items-start">
+                <span class="text-xl">👑🍔</span>
+                <p class="text-[11px] text-[#502314] leading-snug">
+                    <strong>¿Sabías qué?</strong> El Whopper fue creado en 1957. Desde entonces se prepara siempre a fuego abierto sobre parrillas de verdad. ¡Sabor auténtico!
+                </p>
+            </div>
+        </section>
+
+        <!-- Sección de Conversación del Chatbot (Centro) -->
+        <section class="flex-1 flex flex-col bg-[#FDF9F4] justify-between relative">
+            
+            <!-- Ventana de mensajes del chat -->
+            <div id="chat-window" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-4 chat-scroll">
+                <!-- Se inyecta dinámicamente mediante JS -->
+            </div>
+
+            <!-- Indicador de escritura "Escribiendo..." -->
+            <div id="typing-indicator" class="px-6 py-2 bg-transparent hidden">
+                <div class="flex items-center gap-3">
+                    <!-- Avatar del Rey -->
+                    <div class="w-10 h-10 rounded-full border-2 border-[#F5A623] overflow-hidden bg-[#502314] shadow flex-shrink-0 flex items-center justify-center">
+                        <span class="text-lg">👑</span>
+                    </div>
+                    <div class="bg-white px-4 py-2.5 rounded-2xl rounded-tl-none shadow-sm border border-[#502314]/10">
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel inferior: Botones de opciones fijas (Sistema basado en reglas) -->
+            <div class="bg-white border-t border-[#502314]/10 p-4 shadow-inner">
+                <div class="max-w-3xl mx-auto">
+                    <p class="text-xs text-[#502314]/60 font-semibold mb-2 uppercase text-center tracking-wider">Elige una de las opciones del menú:</p>
+                    <div id="options-container" class="flex flex-wrap gap-2 justify-center">
+                        <!-- Botones dinámicos del árbol de decisión -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Botón Flotante de Bolsa de Pedidos para Celulares (Visible en móvil) -->
+        <button onclick="toggleMobileCart(true)" id="mobile-cart-badge" class="md:hidden fixed bottom-24 right-6 bg-[#A2161A] hover:bg-[#801114] text-white p-4 rounded-full shadow-2xl z-40 flex items-center justify-center border-2 border-white transition-transform active:scale-90">
+            <div class="relative">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+                <span id="mobile-cart-count" class="absolute -top-3 -right-3 bg-[#F5A623] text-[#502314] text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-white">0</span>
+            </div>
+        </button>
+
+        <!-- Menú Desplegable / Drawer de la Bolsa en Móvil -->
+        <div id="mobile-cart-drawer" class="fixed inset-0 bg-black/50 z-50 transition-opacity duration-300 opacity-0 pointer-events-none flex justify-end">
+            <div class="bg-white w-80 h-full p-5 flex flex-col justify-between shadow-2xl transform translate-x-full transition-transform duration-300">
+                <div>
+                    <div class="flex justify-between items-center border-b border-[#502314]/10 pb-3 mb-4">
+                        <h3 class="font-bk text-lg font-bold text-[#502314] flex items-center gap-2">
+                            <svg class="w-5 h-5 text-[#A2161A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+                            MI BOLSA MÓVIL
+                        </h3>
+                        <button onclick="toggleMobileCart(false)" class="text-[#502314] hover:text-[#A2161A] font-bold text-xl p-1">×</button>
+                    </div>
+
+                    <div id="mobile-cart-items" class="space-y-2 overflow-y-auto max-h-[60vh] pr-1 text-xs text-zinc-600">
+                        <p class="text-zinc-400 text-center py-8">Tu bolsa está vacía. ¡Elige delicias!</p>
+                    </div>
+                </div>
+
+                <div class="border-t border-[#502314]/15 pt-4 space-y-3">
+                    <div class="flex justify-between items-center text-sm font-bold text-[#502314]">
+                        <span>Total estimado:</span>
+                        <span id="mobile-cart-total" class="text-[#A2161A] text-lg font-bk font-bold">$0.00</span>
+                    </div>
+                    <button onclick="checkoutOrder(); toggleMobileCart(false);" id="mobile-btn-order" class="w-full bg-[#A2161A] text-white font-bk font-bold py-3 rounded-xl transition tracking-wide text-sm hidden">
+                        REALIZAR MI PEDIDO
+                    </button>
+                    <button onclick="clearCart(true); toggleMobileCart(false);" id="mobile-btn-clear" class="w-full bg-transparent hover:bg-red-50 text-[#A2161A] border border-[#A2161A] font-bk font-bold py-2.5 rounded-xl transition tracking-wide text-xs hidden flex items-center justify-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        VACIAR BOLSA / CANCELAR
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal para Mensajes de Notificación y Confirmación de Compra -->
+    <div id="modal-screen" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border-t-8 border-[#A2161A]">
+            <div class="p-6 text-center">
+                <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">🍔</div>
+                <h3 class="font-bk text-2xl font-bold text-[#502314] mb-2" id="modal-title">¡PEDIDO RECIBIDO!</h3>
+                <p class="text-sm text-zinc-600 mb-6 leading-relaxed" id="modal-body">Tu Whopper y acompañamientos están listos para entrar al fuego directo. ¡Te esperamos pronto en tu Auto-King!</p>
+                <button onclick="closeModal()" class="w-full bg-[#502314] hover:bg-[#3d1a0e] text-white font-bk font-bold py-3 rounded-xl tracking-wider transition">
+                    ¡ENTENDIDO, EXCELENTE!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lógica de Funcionamiento del Chatbot de Burger King -->
+    <script>
+        // Efectos de sonido utilizando Web Audio API (Totalmente seguro y compatible)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(freq, duration) {
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                // Silenciado si el navegador aún no tiene interacción del usuario
+            }
+        }
+
+        function playBotMessageSound() {
+            playSound(550, 0.08);
+            setTimeout(() => playSound(750, 0.12), 70);
+        }
+
+        function playButtonClickSound() {
+            playSound(400, 0.04);
+        }
+
+        // Estado local de la aplicación
+        let cart = [];
+        let total = 0.0;
+
+        // Árbol de decisión fijo (Sistema basado en reglas predeterminadas)
+        const chatFlow = {
+            inicio: {
+                message: "👑 ¡Hola! Bienvenido a Burger King. Soy tu asistente automático de confianza. Aquí mandas tú, así que elige una de las opciones para guiarte en tu pedido perfecto a la parrilla:",
+                options: [
+                    { text: "Ver el Menú 🍔", next: "menu" },
+                    { text: "Cupones del Rey 🎟️", next: "cupones" },
+                    { text: "Rastrear mi Pedido 📦", next: "rastrear" },
+                    { text: "Auto-King Cercano 📍", next: "ubicacion" }
+                ]
+            },
+            menu: {
+                message: "¡Delicioso! Contamos con las mejores hamburguesas cocinadas a fuego directo. Elige tu categoría favorita:",
+                options: [
+                    { text: "Combos Whopper Clásicos 🍔", next: "menu_whoppers" },
+                    { text: "King Jr. (Menú Infantil) 🧸", next: "menu_kids" },
+                    { text: "Postres y Helados 🍦", next: "menu_postres" },
+                    { text: "Volver al Inicio ↩", next: "inicio" }
+                ]
+            },
+            menu_whoppers: {
+                message: "La reina de la casa. Carne 100% vacuna cocinada directo al fuego. ¿Cuál te preparamos?",
+                options: [
+                    { text: "Combo Whopper Clásico - $8.99", action: "add_cart", item: "Combo Whopper Clásico", price: 8.99, next: "despues_de_agregar" },
+                    { text: "Combo Whopper Doble con Queso - $10.49", action: "add_cart", item: "Combo Whopper Doble", price: 10.49, next: "despues_de_agregar" },
+                    { text: "Combo Rodeo Burger (Aros de Cebolla) - $7.99", action: "add_cart", item: "Combo Rodeo Burger", price: 7.99, next: "despues_de_agregar" },
+                    { text: "Volver al Menú ↩", next: "menu" }
+                ]
+            },
+            menu_kids: {
+                message: "Diversión y el sabor más delicioso para los más pequeños de la casa. Todos incluyen juguete:",
+                options: [
+                    { text: "King Jr. de Hamburguesa - $4.99", action: "add_cart", item: "King Jr. Hamburguesa", price: 4.99, next: "despues_de_agregar" },
+                    { text: "King Jr. de Nuggets (4 pzas) - $4.49", action: "add_cart", item: "King Jr. Nuggets 4P", price: 4.49, next: "despues_de_agregar" },
+                    { text: "Volver al Menú ↩", next: "menu" }
+                ]
+            },
+            menu_postres: {
+                message: "¡El toque dulce perfecto para coronar tu día! Elige tu postre favorito:",
+                options: [
+                    { text: "BK Fusion de Oreo - $2.99", action: "add_cart", item: "BK Fusion Oreo", price: 2.99, next: "despues_de_agregar" },
+                    { text: "Cono de Helado de Vainilla - $1.00", action: "add_cart", item: "Cono Vainilla", price: 1.00, next: "despues_de_agregar" },
+                    { text: "Apple Pie Tibio - $1.99", action: "add_cart", item: "Pie de Manzana Tibio", price: 1.99, next: "despues_de_agregar" },
+                    { text: "Volver al Menú ↩", next: "menu" }
+                ]
+            },
+            despues_de_agregar: {
+                message: "¡Excelente elección! Ya se ha agregado a tu bolsa de antojos. ¿Qué te gustaría hacer ahora?",
+                options: [
+                    { text: "Seguir viendo el menú 📜", next: "menu" },
+                    { text: "Ver promociones especiales 🎟️", next: "cupones" },
+                    { text: "Terminar y pedir ahora 🛒", action: "checkout", next: "inicio" },
+                    { text: "Cancelar Pedido / Vaciar Bolsa 🗑️", action: "cancel_dialog", next: "cancelacion_confirmada" }
+                ]
+            },
+            cancelacion_confirmada: {
+                message: "🗑️ Tu pedido actual ha sido cancelado con éxito y tu bolsa ha sido vaciada. ¿Qué te gustaría hacer ahora? Podemos empezar con un antojo nuevo.",
+                options: [
+                    { text: "Volver a ver el Menú 🍔", next: "menu" },
+                    { text: "Ir al Inicio ↩", next: "inicio" }
+                ]
+            },
+            cupones: {
+                message: "¡Come como Rey pagando poco! Estos son los cupones activos del día de hoy. Elige uno para aplicarlo en tu bolsa:",
+                options: [
+                    { text: "CUPÓN: REYWHOPPER (2 Combos clásicos x $12.99)", action: "apply_coupon", coupon: "REYWHOPPER", next: "inicio" },
+                    { text: "CUPÓN: DIALOCO (Aros de cebolla gratis)", action: "apply_coupon", coupon: "DIALOCO", next: "inicio" },
+                    { text: "Volver al Inicio ↩", next: "inicio" }
+                ]
+            },
+            rastrear: {
+                message: "¡No dejes que se enfríe! Consulta el estado de tu pedido en tiempo real ingresando con las siguientes opciones automáticas:",
+                options: [
+                    { text: "Pedido #501 (En la Parrilla 🔥)", action: "track", code: "501", status: "cocina", next: "inicio" },
+                    { text: "Pedido #920 (En ruta de entrega 🛵)", action: "track", code: "920", status: "entrega", next: "inicio" },
+                    { text: "Volver al Inicio ↩", next: "inicio" }
+                ]
+            },
+            ubicacion: {
+                message: "¡Hay una parrilla encendida muy cerca de ti! Selecciona tu zona y te diré el Auto-King activo más rápido:",
+                options: [
+                    { text: "Zona Norte 🏙️", action: "locate", place: "BK Plaza Norte - Auto-King abierto 24 horas", next: "inicio" },
+                    { text: "Zona Sur 🏖️", action: "locate", place: "BK Avenida del Sol - Con Zona de Juegos King Jr.", next: "inicio" },
+                    { text: "Volver al Inicio ↩", next: "inicio" }
+                ]
+            }
+        };
+
+        const chatWindow = document.getElementById("chat-window");
+        const optionsContainer = document.getElementById("options-container");
+        const typingIndicator = document.getElementById("typing-indicator");
+
+        // Agrega mensajes interactivos a la ventana de conversación
+        function addMessage(sender, text, isCustomHTML = false) {
+            const messageWrapper = document.createElement("div");
+            messageWrapper.className = `flex items-start gap-3 ${sender === 'user' ? 'justify-end' : ''}`;
+
+            const avatarHTML = sender === 'bot'
+                ? `<div class="w-10 h-10 rounded-full border-2 border-[#F5A623] overflow-hidden bg-[#502314] shadow flex-shrink-0 flex items-center justify-center"><span class="text-lg">👑</span></div>`
+                : `<div class="w-10 h-10 rounded-full border-2 border-[#502314] overflow-hidden bg-[#A2161A] text-white flex-shrink-0 flex items-center justify-center font-bk font-bold text-xs shadow">TÚ</div>`;
+
+            const bubbleClass = sender === 'bot'
+                ? 'bg-white rounded-2xl rounded-tl-none border border-[#502314]/10 text-[#502314]'
+                : 'bg-[#502314] text-[#FDF9F4] rounded-2xl rounded-tr-none';
+
+            const content = isCustomHTML ? text : `<p class="text-sm leading-relaxed">${text}</p>`;
+
+            messageWrapper.innerHTML = `
+                ${sender === 'bot' ? avatarHTML : ''}
+                <div class="max-w-[80%] md:max-w-[70%] px-4 py-3 shadow-xs ${bubbleClass}">
+                    ${content}
+                </div>
+                ${sender === 'user' ? avatarHTML : ''}
+            `;
+
+            chatWindow.appendChild(messageWrapper);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        // Ejecuta la animación de escritura simulada para una experiencia interactiva agradable
+        function triggerBotResponse(nodeKey) {
+            optionsContainer.innerHTML = ""; // Ocultar opciones mientras se simula la escritura
+            typingIndicator.classList.remove("hidden");
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+
+            const node = chatFlow[nodeKey];
+
+            setTimeout(() => {
+                typingIndicator.classList.add("hidden");
+                playBotMessageSound();
+                addMessage("bot", node.message);
+                renderOptions(node.options);
+            }, 1000);
+        }
+
+        // Renderiza las opciones predefinidas por el árbol
+        function renderOptions(options) {
+            optionsContainer.innerHTML = "";
+            options.forEach(option => {
+                const button = document.createElement("button");
+                button.className = "bg-[#A2161A] hover:bg-[#502314] text-white border border-transparent font-bk font-bold tracking-wide px-4 py-2.5 rounded-xl text-sm transition-all duration-150 transform hover:scale-[1.02] active:scale-95 shadow-md";
+                button.textContent = option.text;
+                button.onclick = () => handleUserSelection(option);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // Manejo de eventos de pulsación de botones
+        function handleUserSelection(option) {
+            playButtonClickSound();
+            addMessage("user", option.text);
+
+            if (option.action) {
+                executeAction(option);
+            }
+
+            if (option.next) {
+                triggerBotResponse(option.next);
+            }
+        }
+
+        // Procesamiento de comandos según reglas del Bot
+        function executeAction(option) {
+            if (option.action === "add_cart") {
+                addToCart(option.item, option.price);
+            } else if (option.action === "apply_coupon") {
+                applyCoupon(option.coupon);
+            } else if (option.action === "track") {
+                showTracking(option.code, option.status);
+            } else if (option.action === "locate") {
+                showLocation(option.place);
+            } else if (option.action === "checkout") {
+                checkoutOrder();
+            } else if (option.action === "cancel_dialog") {
+                clearCart(false); // Vacía silenciosamente para que la confirmación salga en el diálogo
+            }
+        }
+
+        // Agregar artículo a la bolsa de compras
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            updateCartUI();
+            
+            setTimeout(() => {
+                addMessage("bot", `✨ <strong>¡Agregado a tu Bolsa!</strong> He cargado "${name}" ($${price.toFixed(2)}) a tu pedido actual. El Rey aprueba esta elección. 🍔`, true);
+            }, 400);
+        }
+
+        // Vaciar la bolsa completa
+        function clearCart(showAlert = true) {
+            if (cart.length === 0) {
+                if (showAlert) {
+                    openModal("BOLSA VACÍA", "Tu bolsa ya se encuentra vacía.");
+                }
+                return;
+            }
+            cart = [];
+            updateCartUI();
+            if (showAlert) {
+                playButtonClickSound();
+                openModal("BOLSA CANCELADA", "Hemos vaciado tu bolsa de antojos por completo. ¡Tómate tu tiempo para elegir nuevamente!");
+                addMessage("bot", "🗑️ <em>Has vaciado tu bolsa de antojos de forma manual.</em> ¿Listo para iniciar un nuevo menú?");
+            }
+        }
+
+        // Mostrar / Ocultar la bolsa móvil
+        function toggleMobileCart(isOpen) {
+            playButtonClickSound();
+            const drawer = document.getElementById("mobile-cart-drawer");
+            const content = drawer.querySelector("div");
+            if (isOpen) {
+                drawer.classList.remove("pointer-events-none");
+                drawer.classList.add("opacity-100");
+                content.classList.remove("translate-x-full");
+            } else {
+                drawer.classList.add("pointer-events-none");
+                drawer.classList.remove("opacity-100");
+                content.classList.add("translate-x-full");
+            }
+        }
+
+        // Actualizar visualmente la bolsa lateral de escritorio y móvil
+        function updateCartUI() {
+            const container = document.getElementById("cart-items");
+            const mobileContainer = document.getElementById("mobile-cart-items");
+            
+            const btnOrder = document.getElementById("btn-order");
+            const btnClear = document.getElementById("btn-clear-cart");
+            
+            const mobileBtnOrder = document.getElementById("mobile-btn-order");
+            const mobileBtnClear = document.getElementById("mobile-btn-clear");
+            
+            const badgeCount = document.getElementById("mobile-cart-count");
+
+            badgeCount.textContent = cart.length;
+
+            if (cart.length === 0) {
+                const emptyHTML = `<p class="text-zinc-400 text-center py-6">Tu bolsa está vacía. ¡Elige un menú!</p>`;
+                container.innerHTML = emptyHTML;
+                mobileContainer.innerHTML = emptyHTML;
+                
+                btnOrder.classList.add("hidden");
+                btnClear.classList.add("hidden");
+                
+                mobileBtnOrder.classList.add("hidden");
+                mobileBtnClear.classList.add("hidden");
+                
+                total = 0.0;
+            } else {
+                container.innerHTML = "";
+                mobileContainer.innerHTML = "";
+                total = 0.0;
+                
+                cart.forEach((item, index) => {
+                    total += item.price;
+                    
+                    // Elemento para escritorio
+                    const el = document.createElement("div");
+                    el.className = "flex justify-between items-center bg-white p-2.5 rounded-lg border border-[#502314]/10 shadow-xs";
+                    el.innerHTML = `
+                        <span class="font-medium text-[#502314]">${item.name}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-[#A2161A] font-bk">$${item.price.toFixed(2)}</span>
+                            <button onclick="removeFromCart(${index})" title="Eliminar este ítem" class="text-zinc-400 hover:text-[#A2161A] font-bold px-2 text-base transition-colors">×</button>
+                        </div>
+                    `;
+                    container.appendChild(el);
+
+                    // Elemento idéntico para móvil
+                    const elMobile = el.cloneNode(true);
+                    // Re-vincular el onclick de eliminar en móvil
+                    elMobile.querySelector("button").onclick = () => removeFromCart(index);
+                    mobileContainer.appendChild(elMobile);
+                });
+                
+                btnOrder.classList.remove("hidden");
+                btnClear.classList.remove("hidden");
+                
+                mobileBtnOrder.classList.remove("hidden");
+                mobileBtnClear.classList.remove("hidden");
+            }
+            
+            const totalText = `$${total.toFixed(2)}`;
+            document.getElementById("cart-total").textContent = totalText;
+            document.getElementById("mobile-cart-total").textContent = totalText;
+        }
+
+        // Eliminar un ítem individual de la bolsa
+        function removeFromCart(index) {
+            playButtonClickSound();
+            const removedItem = cart[index];
+            cart.splice(index, 1);
+            updateCartUI();
+            
+            addMessage("bot", `🗑️ Eliminado de tu bolsa: <em>"${removedItem.name}"</em>.`);
+        }
+
+        // Canje de cupones
+        function applyCoupon(couponCode) {
+            setTimeout(() => {
+                let confirmationText = "";
+                if (couponCode === "REYWHOPPER") {
+                    addToCart("2 Combos Whopper Clásicos (Cupón)", 12.99);
+                    confirmationText = "🎟️ ¡Cupón REYWHOPPER aplicado! Agregamos la mega oferta de 2 Combos Whopper Clásicos por solo $12.99.";
+                } else if (couponCode === "DIALOCO") {
+                    cart.push({ name: "Aros de Cebolla Crujientes - Gratis", price: 0.00 });
+                    updateCartUI();
+                    confirmationText = "🎟️ ¡Fantástico! El cupón DIALOCO ha añadido una porción de aros de cebolla medianos totalmente gratis a tu bolsa.";
+                }
+                addMessage("bot", confirmationText);
+            }, 500);
+        }
+
+        // Estado del pedido en tiempo real
+        function showTracking(code, status) {
+            setTimeout(() => {
+                let statusHTML = "";
+                if (status === "cocina") {
+                    statusHTML = `
+                        <div class="space-y-3 p-1">
+                            <p class="font-bold text-[#A2161A] font-bk text-sm">Estado del Pedido #${code}: ¡En la Parrilla! 🔥</p>
+                            <p class="text-xs text-zinc-600">Nuestros parrilleros están cocinando tu carne a fuego directo para conservar todo el sabor.</p>
+                            <div class="w-full bg-zinc-200 rounded-full h-2.5">
+                                <div class="bg-[#F5A623] h-2.5 rounded-full" style="width: 50%"></div>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-zinc-400 font-bold uppercase">
+                                <span>Recibido</span>
+                                <span class="text-[#A2161A]">Parrilla 🥓</span>
+                                <span>Entregado</span>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    statusHTML = `
+                        <div class="space-y-3 p-1">
+                            <p class="font-bold text-green-600 font-bk text-sm">Estado del Pedido #${code}: ¡En Ruta de Entrega! 🛵</p>
+                            <p class="text-xs text-zinc-600">El repartidor del Rey va a máxima velocidad para entregártelo caliente y fresco.</p>
+                            <div class="w-full bg-zinc-200 rounded-full h-2.5">
+                                <div class="bg-green-500 h-2.5 rounded-full" style="width: 85%"></div>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-zinc-400 font-bold uppercase">
+                                <span>Parrilla</span>
+                                <span>Reparto</span>
+                                <span class="text-green-600 font-bold">¡Por llegar! 🏁</span>
+                            </div>
+                        </div>
+                    `;
+                }
+                addMessage("bot", statusHTML, true);
+            }, 500);
+        }
+
+        // Ubicaciones de Auto-King
+        function showLocation(place) {
+            setTimeout(() => {
+                const mapHTML = `
+                    <div class="space-y-2">
+                        <p class="text-sm">📍 Aquí tienes tu Auto-King más cercano:</p>
+                        <div class="p-3 bg-[#FDF9F4] rounded-lg border-2 border-[#502314]/10 text-xs shadow-xs">
+                            <strong class="text-[#A2161A] block text-sm font-bk">${place}</strong>
+                            <p class="text-zinc-600 mt-1">Acércate en auto o ingresa por el mostrador principal para retirar de forma prioritaria con tu código temporal.</p>
+                        </div>
+                    </div>
+                `;
+                addMessage("bot", mapHTML, true);
+            }, 500);
+        }
+
+        // Confirmar pedido e invocar modal
+        function checkoutOrder() {
+            if (cart.length === 0) {
+                openModal("BOLSA VACÍA", "Tu bolsa de antojos está vacía. ¡Visita el menú e interactúa con el Rey Bot para añadir delicias!");
+                return;
+            }
+            const totalText = total.toFixed(2);
+            openModal("¡PEDIDO CONFIRMADO! 👑", `Hemos procesado tu bolsa de antojos por un total de $${totalText}. El Rey ya encendió el fuego para tener tu pedido listo en un abrir y cerrar de ojos.`);
+            cart = [];
+            updateCartUI();
+        }
+
+        // Modales interactivos
+        function openModal(title, body) {
+            document.getElementById("modal-title").textContent = title;
+            document.getElementById("modal-body").textContent = body;
+            document.getElementById("modal-screen").classList.remove("hidden");
+        }
+
+        function closeModal() {
+            document.getElementById("modal-screen").classList.add("hidden");
+        }
+
+        // Función para restaurar la conversación a su estado original
+        function resetChat() {
+            chatWindow.innerHTML = "";
+            cart = [];
+            updateCartUI();
+            triggerBotResponse("inicio");
+        }
+
+        // Iniciar interacción del bot al cargar el DOM
+        window.onload = () => {
+            triggerBotResponse("inicio");
+        };
+    </script>
+</body>
+</html>
